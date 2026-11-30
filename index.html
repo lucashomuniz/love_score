@@ -473,13 +473,14 @@ onAuthStateChanged(auth, async user => {
   } catch (err) { loadFail(); return; }
   clearTimeout(loadTimer);
 
-  // Antes da primeira nota salva, notas iniciais 5,0 passam para 4,5 (para o + funcionar)
-  let histEmpty = null; const migrated = new Set();
-  const migrate = () => { if (histEmpty !== true) return; [me, other].forEach(u => { if (scores[u] === 50 && !migrated.has(u)) { migrated.add(u); setDoc(doc(db, 'scores', u), { score: INITIAL, updatedAt: serverTimestamp() }).catch(() => {}); } }); };
-  for (const u of [me, other]) onSnapshot(doc(db, 'scores', u), s => { scores[u] = s.exists() ? s.data().score : INITIAL; renderMine(); renderGive(); migrate(); });
+  for (const u of [me, other]) onSnapshot(doc(db, 'scores', u), s => { scores[u] = s.exists() ? s.data().score : INITIAL; renderMine(); renderGive(); });
   onSnapshot(query(collection(db, 'history'), orderBy('createdAt', 'desc'), limit(300)), snap => {
     history = snap.docs.map(d => d.data({ serverTimestamps: 'estimate' }));
-    histEmpty = snap.empty; migrate();
+    // A nota vale sempre o último registro do histórico (corrige divergências automaticamente)
+    if (!(snap.metadata && snap.metadata.fromCache)) [me, other].forEach(u => {
+      const last = history.find(h => h.target === u);
+      if (last && scores[u] != null && scores[u] !== last.after) setDoc(doc(db, 'scores', u), { score: last.after, updatedAt: serverTimestamp() }).catch(() => {});
+    });
     renderMine(); if ($('hist').classList.contains('on')) renderHist();
   });
   let lastKey = '', unsubP = null;
