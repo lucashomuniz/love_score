@@ -363,7 +363,7 @@ function renderMine() {
   $('myScore').textContent = scores[me] == null ? '—' : fmt(scores[me]);
   const mine = history.filter(h => h.target === me);
   const prev = mine.slice(1, 4).map(h => ({ v: h.after, d: fmtDate(h.createdAt).short }));
-  if (mine.length && prev.length < 3) prev.push({ v: mine[mine.length - 1].before, d: 'início' });
+  if (mine.length && prev.length < 3) prev.push({ v: mine[mine.length - 1].before, d: fmtDate(mine[mine.length - 1].createdAt).short });
   $('prev').innerHTML = prev.map(p => `<div><b>${fmt(p.v)}</b><span>${p.d}</span></div>`).join('');
 }
 function renderPeriod() {
