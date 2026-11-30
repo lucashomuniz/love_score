@@ -42,10 +42,7 @@ h1{font-size:19px;font-weight:700;color:var(--title);text-align:center;letter-sp
 #period.used{text-decoration:line-through;color:#b48a9c}
 #notif{visibility:hidden;position:relative;width:36px;height:36px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(214,51,108,.3)}
 #notif.on{visibility:visible}
-#notif[data-st="on"]{background:var(--up);box-shadow:0 2px 10px rgba(47,158,91,.3)}
-#notif[data-st="unsupported"],#notif[data-st="denied"]{background:#c9b3bd;box-shadow:none}
-#notif[data-st="off"]{animation:pulse 1.6s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(214,51,108,.18)}}
+
 /* Minha Nota */
 .mine{margin-top:clamp(8px,1.6dvh,16px);padding:clamp(8px,1.4dvh,14px) 16px;text-align:center}
 .lbl{font-size:15px;color:var(--mut)}
@@ -436,7 +433,8 @@ $('cfSave').onclick = async () => {
 // ===== Notificações =====
 // Sino sempre visível: verde = ativas | rosa = toque para ativar | cinza = indisponível/bloqueado
 let pushState = 'off';
-function setBell(st) { pushState = st; const n = $('notif'); n.classList.add('on'); n.dataset.st = st; }
+// O sino só aparece enquanto a permissão ainda não foi pedida; depois some
+function setBell(st) { pushState = st; $('notif').classList.toggle('on', st === 'off'); }
 async function enablePush(ask) {
   try {
     if (!('Notification' in window) || !('serviceWorker' in navigator) || !(await isSupported())) { setBell('unsupported'); if (ask) msg('Notificações', 'No iPhone, as notificações só funcionam abrindo o Love Score pelo ícone da Tela de Início.'); return; }
@@ -455,7 +453,7 @@ async function enablePush(ask) {
     if (ask) toast('Notificações ativas neste celular');
   } catch (err) { setBell('off'); if (ask) msg('Notificações', 'Não foi possível ativar. Verifique a conexão e tente de novo.'); }
 }
-$('notif').onclick = () => pushState === 'on' ? toast('Notificações ativas neste celular') : enablePush(true);
+$('notif').onclick = () => enablePush(true);
 
 // ===== Início =====
 onAuthStateChanged(auth, async user => {
