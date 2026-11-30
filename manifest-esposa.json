@@ -1,0 +1,17 @@
+{
+  "name": "Love Score",
+  "short_name": "Love Score",
+  "start_url": "./?u=esposa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fde8ef",
+  "theme_color": "#fde8ef",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

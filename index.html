@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Love Score">
+<meta name="theme-color" content="#fde8ef">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Love Score</title>
+<script>
+  // Perfil: ?u=marido ou ?u=esposa (guardado para as próximas aberturas)
+  (function () {
+    var p = new URLSearchParams(location.search).get('u');
+    try { if (p === 'marido' || p === 'esposa') localStorage.setItem('ls_role', p); } catch (e) {}
+    var r = p || (function () { try { return localStorage.getItem('ls_role'); } catch (e) { return null; } })();
+    window.LS_ROLE = (r === 'marido' || r === 'esposa') ? r : null;
+    var l = document.createElement('link');
+    l.rel = 'manifest';
+    l.href = window.LS_ROLE ? 'manifest-' + window.LS_ROLE + '.json' : 'manifest-marido.json';
+    document.head.appendChild(l);
+  })();
+</script>
+<style>
+:root{--fg:#3b1a2a;--mut:#9a6b80;--title:#8a1f4b;--card:rgba(255,255,255,.86);--chip:#fbe1ea;--up:#2f9e5b;--upd:#237a45;--down:#e03e52;--downd:#c0283c;--pink:#d6336c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;background:#fde8ef url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%27120%27%20viewBox%3D%270%200%20120%20120%27%3E%3Cg%20transform%3D%27translate%288%2010%29%20rotate%28-15%2012%2012%29%27%3E%3Cpath%20d%3D%27M12%2021s-7.5-4.6-9.6-9.2C.9%208.4%203%205%206.4%205c2%200%203.6%201.1%204.4%202.6h2.4C14%206.1%2015.6%205%2017.6%205%2021%205%2023.1%208.4%2021.6%2011.8%2019.5%2016.4%2012%2021%2012%2021z%27%20fill%3D%27%23e64980%27%20fill-opacity%3D%270.22%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2870%206%29%20scale%28.7%29%20rotate%2812%2012%2012%29%27%3E%3Cpath%20d%3D%27M12%2021s-7.5-4.6-9.6-9.2C.9%208.4%203%205%206.4%205c2%200%203.6%201.1%204.4%202.6h2.4C14%206.1%2015.6%205%2017.6%205%2021%205%2023.1%208.4%2021.6%2011.8%2019.5%2016.4%2012%2021%2012%2021z%27%20fill%3D%27%23f06595%27%20fill-opacity%3D%270.18%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2840%2052%29%20scale%281.2%29%20rotate%288%2012%2012%29%27%3E%3Cpath%20d%3D%27M12%2021s-7.5-4.6-9.6-9.2C.9%208.4%203%205%206.4%205c2%200%203.6%201.1%204.4%202.6h2.4C14%206.1%2015.6%205%2017.6%205%2021%205%2023.1%208.4%2021.6%2011.8%2019.5%2016.4%2012%2021%2012%2021z%27%20fill%3D%27%23e64980%27%20fill-opacity%3D%270.16%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2892%2064%29%20scale%28.8%29%20rotate%28-20%2012%2012%29%27%3E%3Cpath%20d%3D%27M12%2021s-7.5-4.6-9.6-9.2C.9%208.4%203%205%206.4%205c2%200%203.6%201.1%204.4%202.6h2.4C14%206.1%2015.6%205%2017.6%205%2021%205%2023.1%208.4%2021.6%2011.8%2019.5%2016.4%2012%2021%2012%2021z%27%20fill%3D%27%23d6336c%27%20fill-opacity%3D%270.2%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%286%2082%29%20scale%28.9%29%20rotate%2818%2012%2012%29%27%3E%3Cpath%20d%3D%27M12%2021s-7.5-4.6-9.6-9.2C.9%208.4%203%205%206.4%205c2%200%203.6%201.1%204.4%202.6h2.4C14%206.1%2015.6%205%2017.6%205%2021%205%2023.1%208.4%2021.6%2011.8%2019.5%2016.4%2012%2021%2012%2021z%27%20fill%3D%27%23f06595%27%20fill-opacity%3D%270.2%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2864%2096%29%20scale%28.6%29%20rotate%28-8%2012%2012%29%27%3E%3Cpath%20d%3D%27M12%2021s-7.5-4.6-9.6-9.2C.9%208.4%203%205%206.4%205c2%200%203.6%201.1%204.4%202.6h2.4C14%206.1%2015.6%205%2017.6%205%2021%205%2023.1%208.4%2021.6%2011.8%2019.5%2016.4%2012%2021%2012%2021z%27%20fill%3D%27%23d6336c%27%20fill-opacity%3D%270.18%27/%3E%3C/g%3E%3C/svg%3E");background-size:120px 120px;overscroll-behavior:none}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none}
+.screen{display:none;flex-direction:column;min-height:100dvh;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px)}
+.screen.on{display:flex}
+h1{font-size:19px;font-weight:700;color:var(--title);text-align:center;letter-spacing:-.01em}
+.card{background:var(--card);border-radius:18px;box-shadow:0 2px 10px rgba(214,51,108,.08)}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.88);border-radius:12px;padding:7px 12px;font-size:14px;font-weight:600;color:var(--title);box-shadow:0 2px 10px rgba(214,51,108,.08)}
+.pill svg{color:var(--pink)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#period{color:#6b3a50;font-weight:500}
+#period.used{text-decoration:line-through;color:#b48a9c}
+#notif{display:none;margin-top:10px;align-self:center;background:var(--pink);color:#fff}
+#notif.on{display:flex}
+/* Minha Nota */
+.mine{margin-top:16px;padding:14px 16px;text-align:center}
+.lbl{font-size:15px;color:var(--mut)}
+.big{font-size:56px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.prev{display:flex;justify-content:space-around;margin-top:10px;padding-top:10px;border-top:1px solid #f3d5e0;min-height:33px}
+.prev div{display:flex;align-items:baseline;gap:6px}
+.prev b{font-size:18px;color:#5c3346;font-variant-numeric:tabular-nums}
+.prev span{font-size:12px;color:var(--mut)}
+/* Nota do outro */
+.give{margin-top:16px;padding:12px;text-align:center}
+.ctrl{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.btn{width:64px;height:64px;border-radius:50%;font-size:38px;font-weight:500;display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.btn:active{transform:scale(.92)}
+.minus{background:#fbd3d9;color:var(--down)}
+.plus{background:#d3f0dd;color:var(--up)}
+#otherScore.pos{color:var(--upd)}#otherScore.neg{color:var(--downd)}
+/* Motivos */
+.grp{margin-top:16px;padding:12px 10px}
+.grp .t{font-size:12px;font-weight:600;letter-spacing:.08em;color:#b0466f;text-align:center;margin-bottom:8px}
+.rows{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;gap:6px}
+.chip{flex:1 1 auto;text-align:center;background:var(--chip);border-radius:13px;padding:7px 5px;font-size:13.5px;white-space:nowrap;color:var(--fg);transition:opacity .15s}
+.grp.dim .chip{opacity:.5;pointer-events:none}
+#gpos .chip.sel{background:#e3f6ea;color:var(--upd);box-shadow:inset 0 0 0 1.5px var(--up)}
+#gneg .chip.sel{background:#fde4e7;color:var(--downd);box-shadow:inset 0 0 0 1.5px var(--down)}
+.main-btn{margin-top:auto;width:100%;padding:17px;border-radius:20px;font-size:18px;font-weight:600;color:#fff;background:linear-gradient(135deg,#e64980,#d6336c);box-shadow:0 6px 18px rgba(214,51,108,.35)}
+.spacer{flex:1;min-height:16px}
+/* Histórico */
+.seg{display:flex;background:rgba(255,255,255,.6);border-radius:12px;padding:3px;margin-top:18px}
+.seg button{flex:1;padding:8px;font-size:14px;border-radius:10px;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--title);font-weight:600}
+.list{margin-top:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-bottom:12px;flex:1}
+.it{display:flex;align-items:center;gap:12px;padding:11px 14px;text-align:left;width:100%}
+.il{flex:1;min-width:0}
+.d{font-size:13px;color:var(--mut)}
+.n{font-size:22px;font-weight:700;flex-shrink:0;font-variant-numeric:tabular-nums}
+.ic{display:flex;gap:6px;margin-top:8px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+.c{font-size:13px;padding:4px 9px;border-radius:9px;white-space:nowrap;flex-shrink:0}
+.c.pos{background:rgba(47,158,91,.14);color:var(--upd)}
+.c.neg{background:rgba(224,62,82,.13);color:var(--downd)}
+.empty{text-align:center;color:var(--mut);font-size:14px;margin-top:30px}
+/* Sobreposições */
+.ov{position:fixed;inset:0;background:rgba(59,26,42,.6);display:none;align-items:center;justify-content:center;padding:22px;z-index:10}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:20px;padding:20px 18px 16px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.box .mt{font-size:18px;font-weight:700;color:var(--title);text-align:center}
+.box .mb{font-size:15px;color:#5c3346;line-height:1.45;margin-top:10px;text-align:center}
+.box .two{display:flex;gap:10px;margin-top:18px}
+.box .two button{flex:1;padding:14px;border-radius:16px;font-size:16px;font-weight:600}
+.sec{background:var(--chip);color:var(--title)}
+.pri{background:linear-gradient(135deg,#e64980,#d6336c);color:#fff}
+.box textarea{width:100%;margin-top:12px;border:1.5px solid #f3c3d4;border-radius:12px;padding:11px;font-size:16px;font-family:inherit;resize:none;height:90px;color:var(--fg);outline:none}
+.box textarea:focus{border-color:var(--pink)}
+.xh{display:flex;justify-content:space-between;align-items:center}
+.xn{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.xc{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.xc .c{font-size:14px;padding:6px 10px;white-space:normal;flex-shrink:1;max-width:100%}
+.xclose{margin-top:16px;text-align:center;font-size:12px;color:var(--mut)}
+.sum{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:12px;font-variant-numeric:tabular-nums}
+.sum .a{font-size:24px;color:var(--mut);font-weight:600}
+.sum .b{font-size:40px;font-weight:700}
+.sum .dl{font-size:15px;font-weight:700;padding:3px 9px;border-radius:9px}
+.dl.pos{background:#e3f6ea;color:var(--upd)}.dl.neg{background:#fde4e7;color:var(--downd)}
+/* PIN */
+#pin{align-items:center;justify-content:center;text-align:center}
+#pin .lbl{margin-top:6px}
+.dots{display:flex;gap:16px;justify-content:center;margin:26px 0 8px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--pink);display:block}
+.dots i.f{background:var(--pink)}
+.dots.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#pinMsg{min-height:20px;font-size:14px;color:var(--downd)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center;margin-top:14px}
+.pad button{height:76px;border-radius:50%;background:rgba(255,255,255,.86);font-size:28px;font-weight:500;box-shadow:0 2px 10px rgba(214,51,108,.1)}
+.pad button:active{background:#fbd3d9}
+.pad .blank{visibility:hidden}
+.pad .del{background:none;box-shadow:none;font-size:22px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:#3b1a2a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+#loading{align-items:center;justify-content:center;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<!-- Carregando / erro -->
+<section class="screen on" id="loading"><div id="loadMsg">Carregando…</div></section>
+
+<!-- PIN -->
+<section class="screen" id="pin">
+  <h1>Love Score</h1>
+  <div class="lbl" id="pinTitle">Digite seu PIN</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="pinMsg"></div>
+  <div class="pad" id="pad">
+    <button>1</button><button>2</button><button>3</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button>
+    <button class="blank"></button><button>0</button><button class="del" data-del="1">⌫</button>
+  </div>
+</section>
+
+<!-- Tela principal -->
+<section class="screen" id="main">
+  <h1>Nota do Amor</h1>
+  <div class="bar">
+    <button class="pill" id="openHist"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/><polyline points="12 7 12 12 15 14"/></svg>Histórico</button>
+    <div class="pill" id="period">Período: —</div>
+  </div>
+  <button class="pill" id="notif">Ativar notificações</button>
+
+  <div class="card mine">
+    <div class="lbl">Minha Nota</div>
+    <div class="big" id="myScore">—</div>
+    <div class="prev" id="prev"></div>
+  </div>
+
+  <div class="card give">
+    <div class="lbl" id="otherLabel">Nota</div>
+    <div class="ctrl">
+      <button class="btn minus" id="minus">−</button>
+      <div class="big" id="otherScore">—</div>
+      <button class="btn plus" id="plus">+</button>
+    </div>
+  </div>
+
+  <div class="card grp dim" id="gpos"><div class="t">POSITIVO</div><div class="rows"></div></div>
+  <div class="card grp dim" id="gneg"><div class="t">NEGATIVO</div><div class="rows"></div></div>
+
+  <div class="spacer"></div>
+  <button class="main-btn" id="save">Salvar</button>
+</section>
+
+<!-- Histórico -->
+<section class="screen" id="hist">
+  <h1>Histórico</h1>
+  <div class="seg"><button class="on" data-t="me">Minha Nota</button><button data-t="other" id="segOther">Nota</button></div>
+  <div class="list" id="list"></div>
+  <button class="main-btn" id="back">Voltar</button>
+</section>
+
+<!-- Sobreposições -->
+<div class="ov" id="ovMsg"><div class="box"><div class="mt" id="msgT"></div><div class="mb" id="msgB"></div><div class="two"><button class="pri" id="msgOk">Entendi</button></div></div></div>
+<div class="ov" id="ovOther"><div class="box"><div class="mt" id="otherT">Outros</div><textarea id="otherTxt" maxlength="300" placeholder="Descreva o motivo…"></textarea><div class="two"><button class="sec" id="otherCancel">Cancelar</button><button class="pri" id="otherOk">OK</button></div></div></div>
+<div class="ov" id="ovConfirm"><div class="box"><div class="mt" id="cfT"></div><div class="sum" id="cfSum"></div><div class="xc" id="cfChips"></div><div class="two"><button class="sec" id="cfUndo">Desfazer</button><button class="pri" id="cfSave">Salvar</button></div></div></div>
+<div class="ov" id="ovItem"><div class="box"><div class="xh"><span class="d" id="itD"></span><span class="xn" id="itN"></span></div><div class="xc" id="itC"></div><div class="xclose">Toque fora para fechar</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, onSnapshot, runTransaction, serverTimestamp, arrayUnion } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js';
+
+// ===== Configuração =====
+const firebaseConfig = {
+  apiKey: 'AIzaSyA4s2IrlfzIBxiM_RFZ093o_BhrF4mpToA',
+  authDomain: 'love-score-lc.firebaseapp.com',
+  projectId: 'love-score-lc',
+  storageBucket: 'love-score-lc.firebasestorage.app',
+  messagingSenderId: '147116561682',
+  appId: '1:147116561682:web:1de322dbe51baf0145cfcb'
+};
+const VAPID_KEY = 'BP-8adkGanLE96GtIOW2f3z6HjDJBVTb4yS3iwq3HROU6KR0BISLqWZM7khw1AYEXPEnLKLW4ZpH1FBDpRMgFis';
+const TZ = 'America/Maceio';
+const INITIAL = 50;            // 5,0 (notas guardadas em décimos)
+const LOCK_AFTER_MS = 30000;   // pede o PIN de novo após 30 s fora do app
+const PEOPLE = { lucas: 'Lucas', claudia: 'Cláudia' };
+const POS = [['Casa','Comida','Melissa','Amor'],['Obediência','Paciência','Outros'],['Carinho','Iniciativa','Elogio','Organização']];
+const NEG = [['Gritos','Grosseria','Desobediência'],['Repetição','Noção','Horário','Outros'],['Celular','Desorganização','Reclamação']];
+const WEEK = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const PERIOD = { manha: { name: 'manhã', label: 'Manhã', next: 'tarde', at: '12:00' }, tarde: { name: 'tarde', label: 'Tarde', next: 'noite', at: '18:00' }, noite: { name: 'noite', label: 'Noite', next: 'manhã', at: '06:00' } };
+
+const $ = id => document.getElementById(id);
+const fmt = t => (t / 10).toFixed(1).replace('.', ',');
+const fmtD = t => (t > 0 ? '+' : '−') + fmt(Math.abs(t));
+
+// ===== Perfil =====
+const role = window.LS_ROLE;
+if (!role) { $('loadMsg').textContent = 'Abra o Love Score pelo seu link pessoal.'; throw new Error('no role'); }
+const me = role === 'marido' ? 'lucas' : 'claudia';
+const other = me === 'lucas' ? 'claudia' : 'lucas';
+$('otherLabel').textContent = 'Nota de ' + PEOPLE[other];
+$('segOther').textContent = 'Nota de ' + PEOPLE[other];
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ===== Estado =====
+let scores = { [me]: null, [other]: null };
+let history = [];
+let delta = 0, sel = new Set(), otherText = '';
+let periodUsed = false, histTab = 'me', unlocked = false, hiddenAt = 0;
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1800); }
+function msg(t, b) { $('msgT').textContent = t; $('msgB').textContent = b; $('ovMsg').classList.add('on'); }
+$('msgOk').onclick = () => $('ovMsg').classList.remove('on');
+
+// ===== Horário e períodos (BRT) =====
+function parts(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour, mi: +p.minute };
+}
+function periodNow() {
+  const p = parts(new Date());
+  if (p.h >= 6 && p.h < 12) return { id: 'manha', day: `${p.y}-${p.m}-${p.d}` };
+  if (p.h >= 12 && p.h < 18) return { id: 'tarde', day: `${p.y}-${p.m}-${p.d}` };
+  let y = p.y, m = p.m, d = p.d;
+  if (p.h < 6) { const prev = new Date(Date.UTC(p.y, p.m - 1, p.d) - 864e5); y = prev.getUTCFullYear(); m = prev.getUTCMonth() + 1; d = prev.getUTCDate(); }
+  return { id: 'noite', day: `${y}-${m}-${d}` };
+}
+const periodKey = () => { const p = periodNow(); return `${me}_${p.day}_${p.id}`; };
+function fmtDate(ts) {
+  const d = ts?.toDate ? ts.toDate() : new Date();
+  const p = parts(d);
+  const wd = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+  const two = n => String(n).padStart(2, '0');
+  return { long: `${WEEK[wd]}, ${two(p.d)}/${two(p.m)}/${String(p.y).slice(2)} · ${two(p.h)}:${two(p.mi)}`, short: `${two(p.d)}/${two(p.m)}` };
+}
+
+// ===== PIN =====
+let pinMode = 'enter', pinBuf = '', pinFirst = '', pinHash = null;
+async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function drawDots() { [...$('dots').children].forEach((d, i) => d.classList.toggle('f', i < pinBuf.length)); }
+function pinError(t) { $('pinMsg').textContent = t; const d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); pinBuf = ''; drawDots(); }
+function askPin() {
+  unlocked = false; pinBuf = ''; pinFirst = ''; $('pinMsg').textContent = '';
+  pinMode = pinHash ? 'enter' : 'create';
+  $('pinTitle').textContent = pinHash ? 'Digite seu PIN' : 'Crie seu PIN de 4 dígitos';
+  drawDots(); show('pin');
+}
+$('pad').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.classList.contains('blank')) return;
+  if (b.dataset.del) { pinBuf = pinBuf.slice(0, -1); drawDots(); return; }
+  if (pinBuf.length >= 4) return;
+  pinBuf += b.textContent; drawDots();
+  if (pinBuf.length < 4) return;
+  const h = await sha(`lovescore:${me}:${pinBuf}`);
+  if (pinMode === 'enter') {
+    if (h === pinHash) { unlocked = true; show('main'); } else pinError('PIN incorreto');
+  } else if (pinMode === 'create') {
+    pinFirst = h; pinBuf = ''; pinMode = 'confirm'; $('pinTitle').textContent = 'Confirme seu PIN'; $('pinMsg').textContent = ''; drawDots();
+  } else {
+    if (h !== pinFirst) { pinMode = 'create'; $('pinTitle').textContent = 'Crie seu PIN de 4 dígitos'; pinError('Os PINs não conferem'); return; }
+    try { await setDoc(doc(db, 'pins', me), { hash: h }); pinHash = h; unlocked = true; show('main'); }
+    catch (err) { pinError('Não foi possível salvar o PIN'); }
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (unlocked && pinHash && Date.now() - hiddenAt > LOCK_AFTER_MS) { closeOverlays(); askPin(); }
+});
+function closeOverlays() { document.querySelectorAll('.ov').forEach(o => o.classList.remove('on')); }
+
+// ===== Motivos =====
+function buildGroup(id, rows, sign) {
+  const r = $(id).querySelector('.rows');
+  r.innerHTML = rows.map(row => `<div class="chips">${row.map(c => `<button class="chip" data-c="${c}">${c}</button>`).join('')}</div>`).join('');
+  r.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const c = b.dataset.c;
+    if (sel.has(c)) { sel.delete(c); if (c === 'Outros') otherText = ''; renderGive(); return; }
+    if (c === 'Outros') { $('otherT').textContent = sign > 0 ? 'Outros (positivo)' : 'Outros (negativo)'; $('otherTxt').value = otherText; $('ovOther').classList.add('on'); setTimeout(() => $('otherTxt').focus(), 50); return; }
+    sel.add(c); renderGive();
+  });
+}
+buildGroup('gpos', POS, 1); buildGroup('gneg', NEG, -1);
+$('otherCancel').onclick = () => $('ovOther').classList.remove('on');
+$('otherOk').onclick = () => {
+  const t = $('otherTxt').value.trim();
+  if (!t) { $('otherTxt').focus(); return; }
+  otherText = t; sel.add('Outros'); $('ovOther').classList.remove('on'); renderGive();
+};
+
+// ===== Botões − e + =====
+function step(s) {
+  const base = scores[other] ?? INITIAL;
+  const nd = delta + s;
+  if (base + nd < 0 || base + nd > 50) return;
+  if (Math.sign(nd) !== Math.sign(delta)) { sel.clear(); otherText = ''; }
+  delta = nd; renderGive();
+}
+$('minus').onclick = () => step(-1);
+$('plus').onclick = () => step(1);
+
+// ===== Renderização =====
+function renderGive() {
+  const base = scores[other];
+  const os = $('otherScore');
+  os.textContent = base == null ? '—' : fmt(base + delta);
+  os.className = 'big' + (delta > 0 ? ' pos' : delta < 0 ? ' neg' : '');
+  $('gpos').classList.toggle('dim', delta <= 0);
+  $('gneg').classList.toggle('dim', delta >= 0);
+  document.querySelectorAll('#gpos .chip').forEach(b => b.classList.toggle('sel', delta > 0 && sel.has(b.dataset.c)));
+  document.querySelectorAll('#gneg .chip').forEach(b => b.classList.toggle('sel', delta < 0 && sel.has(b.dataset.c)));
+}
+function renderMine() {
+  $('myScore').textContent = scores[me] == null ? '—' : fmt(scores[me]);
+  const mine = history.filter(h => h.target === me);
+  const prev = mine.slice(1, 4).map(h => ({ v: h.after, d: fmtDate(h.createdAt).short }));
+  if (mine.length && prev.length < 3) prev.push({ v: mine[mine.length - 1].before, d: 'início' });
+  $('prev').innerHTML = prev.map(p => `<div><b>${fmt(p.v)}</b><span>${p.d}</span></div>`).join('');
+}
+function renderPeriod() {
+  const p = PERIOD[periodNow().id];
+  const e = $('period'); e.textContent = 'Período: ' + p.label; e.classList.toggle('used', periodUsed);
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function chipsHtml(h) {
+  const cls = h.delta > 0 ? 'pos' : 'neg';
+  return h.reasons.map(r => `<span class="c ${cls}">${r === 'Outros' && h.other ? 'Outros: “' + esc(h.other) + '”' : esc(r)}</span>`).join('');
+}
+function renderHist() {
+  const target = histTab === 'me' ? me : other;
+  const items = history.filter(h => h.target === target);
+  $('list').innerHTML = items.length ? items.map((h, i) => `<button class="card it" data-i="${i}"><div class="il"><div class="d">${fmtDate(h.createdAt).long}</div><div class="ic">${chipsHtml(h)}</div></div><span class="n">${fmt(h.after)}</span></button>`).join('') : '<div class="empty">Nenhuma nota registrada ainda.</div>';
+  $('list').onclick = e => {
+    const b = e.target.closest('.it'); if (!b) return;
+    const h = items[+b.dataset.i];
+    $('itD').textContent = fmtDate(h.createdAt).long; $('itN').textContent = fmt(h.after); $('itC').innerHTML = chipsHtml(h);
+    $('ovItem').classList.add('on');
+  };
+}
+$('ovItem').onclick = () => $('ovItem').classList.remove('on');
+$('openHist').onclick = () => { renderHist(); show('hist'); };
+$('back').onclick = () => show('main');
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  histTab = b.dataset.t; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); renderHist();
+});
+
+// ===== Salvar =====
+const orderedReasons = () => (delta > 0 ? POS : NEG).flat().filter(c => sel.has(c));
+$('save').onclick = () => {
+  if (periodUsed) {
+    const p = PERIOD[periodNow().id];
+    msg(`Nota da ${p.name} já feita`, `A nota do período da ${p.name} já foi feita. A próxima pode ser feita no período da ${p.next}, a partir das ${p.at}.`);
+    return;
+  }
+  if (delta === 0) { msg('Nenhuma mudança', 'Toque em + ou − para mudar a nota.'); return; }
+  if (!sel.size) { msg('Escolha um motivo', 'Marque pelo menos um motivo antes de salvar.'); return; }
+  const base = scores[other] ?? INITIAL;
+  $('cfT').textContent = 'Nota de ' + PEOPLE[other];
+  $('cfSum').innerHTML = `<span class="a">${fmt(base)}</span><span class="a">→</span><span class="b">${fmt(base + delta)}</span><span class="dl ${delta > 0 ? 'pos' : 'neg'}">${fmtD(delta)}</span>`;
+  $('cfChips').innerHTML = chipsHtml({ delta, reasons: orderedReasons(), other: otherText });
+  $('ovConfirm').classList.add('on');
+};
+function resetGive() { delta = 0; sel.clear(); otherText = ''; renderGive(); }
+$('cfUndo').onclick = () => { $('ovConfirm').classList.remove('on'); resetGive(); };
+$('cfSave').onclick = async () => {
+  const btn = $('cfSave'); if (btn.disabled) return; btn.disabled = true;
+  const reasons = orderedReasons(), d = delta, txt = sel.has('Outros') ? otherText : null;
+  try {
+    await runTransaction(db, async tx => {
+      const sRef = doc(db, 'scores', other), pRef = doc(db, 'periods', periodKey());
+      const s = await tx.get(sRef), p = await tx.get(pRef);
+      if (p.exists()) throw new Error('PERIOD');
+      const before = s.exists() ? s.data().score : INITIAL;
+      const after = Math.max(0, Math.min(50, before + d));
+      if (after === before) throw new Error('NOCHANGE');
+      tx.set(pRef, { giver: me, at: serverTimestamp() });
+      tx.set(sRef, { score: after, updatedAt: serverTimestamp() });
+      tx.set(doc(collection(db, 'history')), { target: other, giver: me, before, after, delta: after - before, reasons, other: txt, period: periodKey(), createdAt: serverTimestamp() });
+    });
+    $('ovConfirm').classList.remove('on'); resetGive(); toast('Nota salva');
+  } catch (err) {
+    $('ovConfirm').classList.remove('on');
+    if (err.message === 'PERIOD') { periodUsed = true; renderPeriod(); $('save').click(); }
+    else if (err.message === 'NOCHANGE') msg('Nenhuma mudança', 'A nota já está no limite.');
+    else msg('Não foi possível salvar', 'Verifique a conexão e tente de novo.');
+  } finally { btn.disabled = false; }
+};
+
+// ===== Notificações =====
+async function enablePush(ask) {
+  try {
+    if (!(await isSupported()) || !('Notification' in window)) return;
+    if (Notification.permission === 'denied') { $('notif').classList.remove('on'); return; }
+    if (Notification.permission !== 'granted') {
+      if (!ask) { $('notif').classList.add('on'); return; }
+      const r = await Notification.requestPermission();
+      if (r !== 'granted') { $('notif').classList.remove('on'); return; }
+    }
+    const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: './' });
+    await navigator.serviceWorker.ready;
+    const token = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+    if (token) await setDoc(doc(db, 'tokens', me), { list: arrayUnion(token), updatedAt: serverTimestamp() }, { merge: true });
+    $('notif').classList.remove('on');
+    if (ask) toast('Notificações ativadas');
+  } catch (err) { if (ask) msg('Notificações', 'Não foi possível ativar. No iPhone, abra o app pelo ícone da Tela de Início.'); }
+}
+$('notif').onclick = () => enablePush(true);
+
+// ===== Início =====
+onAuthStateChanged(auth, async user => {
+  if (!user) return;
+  try {
+    const pin = await getDoc(doc(db, 'pins', me));
+    pinHash = pin.exists() ? pin.data().hash : null;
+    for (const u of [me, other]) {
+      const s = await getDoc(doc(db, 'scores', u));
+      if (!s.exists()) await setDoc(doc(db, 'scores', u), { score: INITIAL, updatedAt: serverTimestamp() });
+    }
+  } catch (err) { $('loadMsg').textContent = 'Sem conexão com o servidor. Tente de novo.'; return; }
+
+  for (const u of [me, other]) onSnapshot(doc(db, 'scores', u), s => { scores[u] = s.exists() ? s.data().score : INITIAL; renderMine(); renderGive(); });
+  onSnapshot(query(collection(db, 'history'), orderBy('createdAt', 'desc'), limit(300)), snap => {
+    history = snap.docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+    renderMine(); if ($('hist').classList.contains('on')) renderHist();
+  });
+  let lastKey = '', unsubP = null;
+  const watchPeriod = () => {
+    const k = periodKey(); renderPeriod();
+    if (k === lastKey) return;
+    lastKey = k; unsubP && unsubP();
+    unsubP = onSnapshot(doc(db, 'periods', k), s => { periodUsed = s.exists(); renderPeriod(); });
+  };
+  watchPeriod(); setInterval(watchPeriod, 30000);
+  enablePush(false);
+  askPin();
+});
+signInAnonymously(auth).catch(() => { $('loadMsg').textContent = 'Sem conexão com o servidor. Tente de novo.'; });
+</script>
+</body>
+</html>
