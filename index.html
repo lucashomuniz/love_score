@@ -71,6 +71,11 @@ h1{font-size:19px;font-weight:700;color:var(--title);text-align:center;letter-sp
 #gneg .chip.sel{background:#fde4e7;color:var(--downd);box-shadow:inset 0 0 0 1.5px var(--down)}
 .main-btn{margin-top:auto;width:100%;padding:clamp(13px,1.9dvh,17px);flex-shrink:0;border-radius:20px;font-size:18px;font-weight:600;color:#fff;background:linear-gradient(135deg,#e64980,#d6336c);box-shadow:0 6px 18px rgba(214,51,108,.35)}
 .spacer{flex:1;min-height:8px}
+.actions{display:flex;gap:10px;flex-shrink:0}
+.actions .main-btn{margin-top:0}
+.actions #reset{flex:1}
+.actions #save{flex:2}
+.sec-btn{background:rgba(255,255,255,.9);color:var(--title);box-shadow:0 2px 10px rgba(214,51,108,.1)}
 /* Histórico */
 .seg{display:flex;background:rgba(255,255,255,.6);border-radius:12px;padding:3px;margin-top:18px}
 .seg button{flex:1;padding:8px;font-size:14px;border-radius:10px;color:var(--mut)}
@@ -173,7 +178,7 @@ h1{font-size:19px;font-weight:700;color:var(--title);text-align:center;letter-sp
   <div class="card grp dim" id="gneg"><div class="t">NEGATIVO</div><div class="rows"></div></div>
 
   <div class="spacer"></div>
-  <button class="main-btn" id="save">Salvar</button>
+  <div class="actions"><button class="main-btn sec-btn" id="reset">Desfazer</button><button class="main-btn" id="save">Salvar</button></div>
 </section>
 
 <!-- Histórico -->
@@ -208,7 +213,7 @@ const firebaseConfig = {
 };
 const VAPID_KEY = 'BP-8adkGanLE96GtIOW2f3z6HjDJBVTb4yS3iwq3HROU6KR0BISLqWZM7khw1AYEXPEnLKLW4ZpH1FBDpRMgFis';
 const TZ = 'America/Maceio';
-const INITIAL = 50;            // 5,0 (notas guardadas em décimos)
+const INITIAL = 45;            // 4,5 (notas guardadas em décimos)
 // PIN pedido só uma vez por dia (horário de Maceió)
 const PEOPLE = { lucas: 'Lucas', claudia: 'Cláudia' };
 const POS = [['Casa','Comida','Melissa','Amor'],['Obediência','Paciência','Outros'],['Carinho','Iniciativa','Elogio','Organização']];
@@ -405,6 +410,7 @@ $('save').onclick = () => {
   $('ovConfirm').classList.add('on');
 };
 function resetGive() { delta = 0; sel.clear(); otherText = ''; renderGive(); }
+$('reset').onclick = resetGive;
 $('cfUndo').onclick = () => { $('ovConfirm').classList.remove('on'); resetGive(); };
 $('cfSave').onclick = async () => {
   const btn = $('cfSave'); if (btn.disabled) return; btn.disabled = true;
@@ -467,9 +473,13 @@ onAuthStateChanged(auth, async user => {
   } catch (err) { loadFail(); return; }
   clearTimeout(loadTimer);
 
-  for (const u of [me, other]) onSnapshot(doc(db, 'scores', u), s => { scores[u] = s.exists() ? s.data().score : INITIAL; renderMine(); renderGive(); });
+  // Antes da primeira nota salva, notas iniciais 5,0 passam para 4,5 (para o + funcionar)
+  let histEmpty = null; const migrated = new Set();
+  const migrate = () => { if (histEmpty !== true) return; [me, other].forEach(u => { if (scores[u] === 50 && !migrated.has(u)) { migrated.add(u); setDoc(doc(db, 'scores', u), { score: INITIAL, updatedAt: serverTimestamp() }).catch(() => {}); } }); };
+  for (const u of [me, other]) onSnapshot(doc(db, 'scores', u), s => { scores[u] = s.exists() ? s.data().score : INITIAL; renderMine(); renderGive(); migrate(); });
   onSnapshot(query(collection(db, 'history'), orderBy('createdAt', 'desc'), limit(300)), snap => {
     history = snap.docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+    histEmpty = snap.empty; migrate();
     renderMine(); if ($('hist').classList.contains('on')) renderHist();
   });
   let lastKey = '', unsubP = null;
